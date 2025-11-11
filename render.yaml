@@ -1,0 +1,36 @@
+# Render manifest for deploying the Django app and a managed Postgres database
+# See https://render.com/docs/deploying-django for details
+services:
+  - type: web
+    name: expensetracker-web
+    env: python
+    plan: starter # change to team or standard as needed
+    region: oregon
+    repo: https://github.com/your-username/Expensetracker
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn expensetrackerproject.wsgi:application --workers 3 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: expensetrackerproject.settings
+      - key: DEBUG
+        value: 'False'
+  - type: postgres
+    name: expensetracker-db
+    plan: starter
+    disk: 10
+    region: oregon
+jobs:
+  - name: migrate-and-collectstatic
+    type: job
+    plan: starter
+    region: oregon
+    repo: https://github.com/your-username/Expensetracker
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash -lc "python manage.py migrate && python manage.py collectstatic --noinput"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: expensetrackerproject.settings
+      - key: DEBUG
+        value: 'False'

@@ -21,32 +21,79 @@
         </div>
 
         <!-- Category -->
-      <div class="mb-3">
-    <label class="form-label">Category</label>
-    <select name="Category" id="category" class="form-control" required>
-        <option value="">-- Select Category --</option>
-        <option value="Aswin">Aswin</option>
-        <option value="Vimal">Vimal</option>
-        <option value="Office">Office</option>
-        <option value="Miscellaneous">Miscellaneous</option>
-        <option value="3D Printing">3D Printing</option>
-    </select>
-    
+   <div class="mb-3">
+  <label class="form-label">Category</label>
+  <select name="Category" id="categorySelect" class="form-control" required onchange="toggleOtherCategory()">
+    <option value="">-- Select Category --</option>
+    <option value="Aswin">Aswin</option>
+    <option value="Vimal">Vimal</option>
+    <option value="Office">Office</option>
+    <option value="Miscellaneous">Miscellaneous</option>
+    <option value="3D Printing">3D Printing</option>
+    <option value="Other">Other</option> <!-- ✅ added -->
+  </select>
+
+  <!-- Hidden input for "Other" -->
+  <input type="text" 
+         name="CategoryOther" 
+         id="categoryOther" 
+         class="form-control mt-2" 
+         placeholder="Enter custom category" 
+         style="display:none;">
 </div>
 
+<script>
+function toggleOtherCategory() {
+  const select = document.getElementById("categorySelect");
+  const otherInput = document.getElementById("categoryOther");
 
-        <!-- Description -->
-       <div class="mb-3">
-    <label class="form-label">Description</label>
-    <select name="Description" id="desc" class="form-control">
-        <option value="">-- Select Description --</option>
-        <option value="Petrol">Petrol</option>
-        <option value="Food">Food</option>
-        <option value="Salary">Salary</option>
-        <option value="Filament">Filament</option>
-        <option value="EMI">EmI</option>
-    </select>
+  if (select.value === "Other") {
+    otherInput.style.display = "block"; // show input
+  } else {
+    otherInput.style.display = "none";  // hide input
+    otherInput.value = "";              // clear old value
+  }
+}
+</script>
+
+
+
+   <!-- Description -->
+<div class="mb-3">
+  <label class="form-label">Description</label>
+  <select name="Description" id="descSelect" class="form-control" onchange="toggleOtherDescription()">
+      <option value="">-- Select Description --</option>
+      <option value="Petrol">Petrol</option>
+      <option value="Food">Food</option>
+      <option value="Salary">Salary</option>
+      <option value="Filament">Filament</option>
+      <option value="EMI">EMI</option>
+      <option value="Other">Other</option> <!-- ✅ Added this -->
+  </select>
+
+  <!-- Hidden input for custom Description -->
+  <input type="text" 
+         name="DescriptionOther" 
+         id="descOther" 
+         class="form-control mt-2" 
+         placeholder="Enter custom description" 
+         style="display:none;">
 </div>
+
+<script>
+function toggleOtherDescription() {
+  const select = document.getElementById("descSelect");
+  const otherInput = document.getElementById("descOther");
+
+  if (select.value === "Other") {
+    otherInput.style.display = "block"; // Show text input
+  } else {
+    otherInput.style.display = "none";  // Hide it
+    otherInput.value = "";              // Clear previous input
+  }
+}
+</script>
+
 
         <!-- Income -->
         <div class="mb-3">

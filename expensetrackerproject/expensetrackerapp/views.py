@@ -1,3 +1,4 @@
+
 from django.contrib.auth import authenticate, login
 from django.utils import timezone
 from django.shortcuts import render, get_object_or_404, redirect
@@ -8,28 +9,21 @@ import calendar
 from datetime import datetime, timedelta
 from django.templatetags.static import static
 from django.template.loader import render_to_string
-from .models import EMIPlan, EMIPayment
+from .models import EMIPlan, EMIPayment,Salary
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django.http import HttpResponse
 from xhtml2pdf import pisa # type: ignore
 from io import BytesIO
 import os
-from django.conf import settings
 from django.http import HttpResponse
 from django.templatetags.static import static
 from django.conf import settings
 from django.shortcuts import render
 from xhtml2pdf import pisa # type: ignore
-from datetime import datetime
-import os
 from django.http import HttpResponse
-from django.template.loader import render_to_string
-from xhtml2pdf import pisa # type: ignore
 from django.templatetags.static import static
-from datetime import datetime
-
-
+from django.contrib.auth import logout
 
 def create_emi(request):
     if request.method == 'POST':
@@ -37,7 +31,7 @@ def create_emi(request):
         amount_per_month = request.POST.get('amountpermonth')
         months = int(request.POST.get('months'))
         bank = request.POST.get('bank')
-        start_date = request.POST.get('start_date')  # 🟢 new line
+        start_date = request.POST.get('start_date') 
 
         plan = EMIPlan.objects.create(
             title=title,
@@ -96,9 +90,9 @@ def index(request):
         if user is not None:
             login(request, user)  # ✅ Correct function
             if user.is_superuser:
-                return redirect('homepage2')  # admin homepage
+                return redirect('firsthomepage')  # admin homepage
             else:
-                return redirect('homepage2')  # normal user homepage
+                return redirect('firsthomepage')  # normal user homepage
         else:
             messages.error(request, "Invalid username or password")
 
@@ -106,9 +100,19 @@ def index(request):
     return render(request, 'login.html')
 def addexpense(request):
     if request.method == 'POST':
+        # ✅ Get values from the form
         date = request.POST.get('Date')
         category = request.POST.get('Category')
         description = request.POST.get('Description')
+
+        # ✅ Handle "Other" Category
+        if category == 'Other':
+            category = request.POST.get('CategoryOther')
+
+        # ✅ Handle "Other" Description
+        if description == 'Other':
+            description = request.POST.get('DescriptionOther')
+
         income = float(request.POST.get('income') or 0)
         income_source = request.POST.get('income_source') or ""
         expense = float(request.POST.get('Expense') or 0)
@@ -120,6 +124,7 @@ def addexpense(request):
         # ✅ Get uploaded PDF file (if any)
         bill_pdf = request.FILES.get('bill_pdf')
 
+        # ✅ Save to database
         expense_entry = ExpenseEntry(
             date=date,
             category=category,
@@ -128,12 +133,15 @@ def addexpense(request):
             income_source=income_source,
             expense=expense,
             expense_source=expense_source,
-            balance=balance,  # ✅ Auto balance
-            bill_pdf=bill_pdf  # ✅ Save uploaded PDF
+            balance=balance,
+            bill_pdf=bill_pdf
         )
         expense_entry.save()
 
-        return render(request, 'homepage.html', {'message': 'Data saved successfully!'})
+        # ✅ Show success message
+        messages.success(request, 'Expense entry added successfully!')
+
+        return redirect('homepage2')  # redirect instead of render to avoid form resubmit
 
     return render(request, 'homepage.html')
 
@@ -143,6 +151,9 @@ def viewexpenses(request):
     data = ExpenseEntry.objects.all()
     return render(request, 'detaails.html', {'data': data})
 
+def logout_view(request):
+    logout(request)
+    return redirect('index')  # or 'login' if you have a login view
 
 def update_expense(request, id):
     entry = get_object_or_404(ExpenseEntry, id=id)
@@ -240,6 +251,7 @@ def billview(request):
 
 def invoice_page(request):
     return render(request, 'bill.html')
+
 def get_next_bill_number():
     today = datetime.today().strftime("%Y%m%d")  # e.g., 20251106
     counter_file = "bill_counter.txt"             # Stores last used date and number
@@ -262,8 +274,6 @@ def get_next_bill_number():
 
     # Final bill number format
     return f"BILL-{today}-{new_number:03d}"
-
-
 
 def generate_pdf(request):
     if request.method == 'POST':
@@ -322,3 +332,33 @@ def generate_pdf(request):
         if pisa_status.err:
             return HttpResponse('Error generating PDF <pre>' + html + '</pre>')
         return response
+    
+
+def firsthomepage(request):
+        return render(request, 'firsthomepage.html')
+
+def addsalary(request):
+    if request.method == 'POST':
+        employee_name = request.POST.get('employee_name')
+        position = request.POST.get('position')
+        basic_salary = request.POST.get('basic_salary')
+        month = request.POST.get('month')
+
+        Salary.objects.create(
+            employee_name=employee_name,
+            position=position,
+            basic_salary=basic_salary,
+            month=month,
+            status='Paid' 
+        )
+
+        messages.success(request, 'Salary added successfully!')
+        return redirect('salary_status')
+
+    return render(request, 'managesalary.html')
+
+def salary_status(request):
+    salaries = Salary.objects.all().order_by('-id')
+    return render(request, 'salarystatus.html', {'salaries': salaries})
+
+

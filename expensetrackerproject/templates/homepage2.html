@@ -122,7 +122,8 @@
       gap: 10px;
       margin-bottom: 30px;
     }
-    .dashboard-summary div {
+    
+  .dashboard-summary div {
   flex: 0 1 200px;   /* flex-grow:0, flex-shrink:1, flex-basis:200px */
   min-width: 150px;
   max-width: 220px;  /* limit max width */
@@ -130,20 +131,27 @@
 }
 
     /* Media queries for responsiveness */
-    @media(max-width:768px){
+    @media(max-width:768px)
+    {
       body { margin: 10px; }
+
       .top-bar { flex-direction: column; align-items: stretch; gap:10px; margin:10px; }
+
       h1 { font-size:20px; }
+
       .month-btn { padding: 6px 10px; font-size:13px; }
+
       .dashboard-container { flex-direction: column; }
+
       table { min-width: 600px; }
     }
-    @media(max-width:480px){
+    @media(max-width:480px)
+    {
       h1 { font-size:18px; }
       .month-btn { padding: 5px 8px; font-size:12px; }
       table { min-width: 500px; }
     }
-     .logo img {
+    .logo img {
   height: 70px;   /* smaller height for a compact logo */
   width: auto;    /* maintain aspect ratio */
 }
@@ -153,12 +161,8 @@
   <div class="logo">
     <img src="{% static 'images/logo.png' %}" alt="Logo" />
   </div>
-  <div class="top-bar">
-    <h1>Monthly Expense Tracker</h1>
-    <a href="{% url 'addexpense' %}" class="add-btn">➕ Add Expense</a>
-    
-     <a href="{% url 'billview' %}" class="add-btn">➕ Generate Invoice</a>
-     <a href="{% url 'emi_list' %}" class="add-btn">➕ Add EMI</a>
+  <div>
+         <a href="{% url 'firsthomepage' %}">Go to homepage</a>
   </div>
 
   <!-- Year & Month selection -->

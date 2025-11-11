@@ -1,0 +1,14 @@
+{
+    "builds": [
+        {
+            "src": "expensetrackerproject/wsgi.py",
+            "use": "@vercel/python"
+        }
+    ],
+    "routes": [
+        {
+            "src": "/(.*)",
+            "dest": "expensetrackerproject/wsgi.py"
+        }
+    ]
+}
