@@ -1,14 +1,22 @@
 {
-    "builds": [
-        {
-            "src": "expensetrackerproject/wsgi.py",
-            "use": "@vercel/python"
-        }
-    ],
-    "routes": [
-        {
-            "src": "/(.*)",
-            "dest": "expensetrackerproject/wsgi.py"
-        }
-    ]
+  "builds": [
+    {
+      "src": "expensetrackerproject/wsgi.py",
+      "use": "@vercel/python"
+    },
+    {
+      "src": "staticfiles/**/*",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/static/(.*)",
+      "dest": "/staticfiles/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "expensetrackerproject/wsgi.py"
+    }
+  ]
 }
